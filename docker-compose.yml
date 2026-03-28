@@ -1,0 +1,17 @@
+services:
+  content-editor:
+    build: .
+    container_name: content-editor
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:/data/content-editor.db
+      - EDITOR_PASSWORD=${EDITOR_PASSWORD:-admin}
+      - SESSION_SECRET=${SESSION_SECRET:-change-me-to-a-random-32-char-string}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    volumes:
+      - data:/data
+
+volumes:
+  data:

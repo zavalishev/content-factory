@@ -1,0 +1,301 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /*
+     * Dark Theme Color Palette
+     * Based on: Material Design, Shadcn/ui Slate, WCAG 4.5:1 contrast
+     *
+     * Contrast ratios (against background #0f172a):
+     * - foreground (#f1f5f9): ~15:1 ✓
+     * - muted-foreground (#94a3b8): ~7:1 ✓
+     * - border (#334155): ~3:1 ✓
+     */
+
+    /* Background layers - Slate scale */
+    --background: 222.2 84% 4.9%;      /* #0f172a - slate-950 */
+    --foreground: 210 40% 96.1%;       /* #f1f5f9 - slate-100 */
+
+    --card: 217.2 32.6% 11%;           /* #1e293b - slate-800 */
+    --card-foreground: 210 40% 96.1%;  /* #f1f5f9 */
+
+    --popover: 217.2 32.6% 11%;        /* #1e293b */
+    --popover-foreground: 210 40% 96.1%;
+
+    /* Primary - Blue */
+    --primary: 217.2 91.2% 59.8%;      /* #3b82f6 - blue-500 */
+    --primary-foreground: 222.2 84% 4.9%;
+
+    /* Secondary - Slate */
+    --secondary: 217.2 32.6% 17.5%;    /* #334155 - slate-700 */
+    --secondary-foreground: 210 40% 96.1%;
+
+    /* Muted - Important for readability! */
+    --muted: 217.2 32.6% 17.5%;        /* #334155 */
+    --muted-foreground: 215 20.2% 65.1%; /* #94a3b8 - slate-400 */
+
+    /* Accent - Violet */
+    --accent: 250 95% 64%;             /* #7c3aed - violet-500 (desaturated) */
+    --accent-foreground: 210 40% 96.1%;
+
+    /* Semantic colors */
+    --destructive: 0 84.2% 60.2%;      /* #ef4444 - red-500 */
+    --destructive-foreground: 210 40% 96.1%;
+
+    --success: 142 71% 45%;            /* #22c55e - green-500 */
+    --success-foreground: 210 40% 96.1%;
+
+    --warning: 38 92% 50%;             /* #f59e0b - amber-500 */
+    --warning-foreground: 222.2 84% 4.9%;
+
+    /* UI Elements */
+    --border: 217.2 32.6% 25%;         /* ~#3f4f66 - visible border */
+    --input: 217.2 32.6% 20%;          /* slightly lighter than card */
+    --ring: 217.2 91.2% 59.8%;         /* same as primary */
+    --radius: 0.75rem;
+
+    /* Glass effects - more visible */
+    --glass-bg: rgba(30, 41, 59, 0.85);
+    --glass-border: rgba(148, 163, 184, 0.2);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(217.2, 91.2%, 59.8%) 0%, hsl(250, 95%, 64%) 100%);
+    --gradient-card: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+    --gradient-glow: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(124, 58, 237, 0.08), transparent);
+    min-height: 100vh;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-secondary rounded-full;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+}
+
+@layer components {
+  /* Glass card effect - more opaque for readability */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-subtle {
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Gradient border */
+  .gradient-border {
+    position: relative;
+    background: hsl(var(--card));
+    border-radius: var(--radius);
+  }
+
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--gradient-primary);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Glow effect */
+  .glow {
+    box-shadow:
+      0 0 20px rgba(59, 130, 246, 0.3),
+      0 0 40px rgba(59, 130, 246, 0.1);
+  }
+
+  .glow-purple {
+    box-shadow:
+      0 0 20px rgba(124, 58, 237, 0.3),
+      0 0 40px rgba(124, 58, 237, 0.1);
+  }
+
+  /* Button styles */
+  .btn-primary {
+    @apply relative overflow-hidden px-4 py-2 rounded-lg font-medium;
+    @apply bg-primary text-primary-foreground;
+    @apply transition-all duration-300 ease-out;
+    @apply hover:shadow-lg hover:shadow-primary/25;
+    @apply active:scale-[0.98];
+  }
+
+  .btn-primary::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+  }
+
+  .btn-primary:hover::before {
+    @apply opacity-100;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 rounded-lg font-medium;
+    @apply bg-secondary text-secondary-foreground;
+    @apply border border-border;
+    @apply transition-all duration-300 ease-out;
+    @apply hover:bg-secondary/80 hover:border-primary/50;
+    @apply active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply px-4 py-2 rounded-lg font-medium;
+    @apply text-muted-foreground;
+    @apply transition-all duration-300 ease-out;
+    @apply hover:bg-secondary hover:text-foreground;
+    @apply active:scale-[0.98];
+  }
+
+  /* Card hover effect */
+  .card-hover {
+    @apply transition-all duration-300 ease-out;
+    @apply hover:translate-y-[-2px] hover:shadow-xl;
+    @apply hover:border-primary/30;
+  }
+
+  /* Status badges */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply transition-all duration-200;
+  }
+
+  .badge-draft {
+    @apply bg-muted text-muted-foreground;
+  }
+
+  .badge-review {
+    @apply bg-warning/20 text-warning border border-warning/30;
+  }
+
+  .badge-approved {
+    @apply bg-success/20 text-success border border-success/30;
+  }
+
+  .badge-rejected {
+    @apply bg-destructive/20 text-destructive border border-destructive/30;
+  }
+
+  .badge-published {
+    @apply bg-primary/20 text-primary border border-primary/30;
+  }
+
+  /* Platform badges */
+  .platform-badge {
+    @apply inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium;
+    @apply bg-secondary border border-border;
+    @apply transition-all duration-200 hover:border-primary/50;
+  }
+
+  /* Input styles */
+  .input-glass {
+    @apply w-full px-4 py-2.5 rounded-lg;
+    @apply bg-secondary/50 border border-border;
+    @apply text-foreground placeholder:text-muted-foreground;
+    @apply transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary;
+    @apply hover:border-muted-foreground/50;
+  }
+
+  /* Skeleton loading */
+  .skeleton {
+    @apply animate-pulse bg-gradient-to-r from-secondary via-muted to-secondary;
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+  }
+
+  @keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Page transitions */
+  .page-enter {
+    @apply opacity-0 translate-y-4;
+  }
+
+  .page-enter-active {
+    @apply opacity-100 translate-y-0 transition-all duration-300 ease-out;
+  }
+}
+
+@layer utilities {
+  /* Text shadow for better readability */
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Gradient backgrounds */
+  .bg-gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .bg-gradient-card {
+    background: var(--gradient-card);
+  }
+
+  /* Animation delays */
+  .animation-delay-100 { animation-delay: 100ms; }
+  .animation-delay-200 { animation-delay: 200ms; }
+  .animation-delay-300 { animation-delay: 300ms; }
+  .animation-delay-400 { animation-delay: 400ms; }
+  .animation-delay-500 { animation-delay: 500ms; }
+}

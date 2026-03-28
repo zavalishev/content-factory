@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ContentPlan {
+  id               Int       @id @default(autoincrement())
+  planMonth        DateTime  @map("plan_month")
+  planDate         DateTime  @map("plan_date")
+  dayNumber        Int?      @map("day_number")
+
+  topicTitle       String    @map("topic_title")
+  direction        String
+  contentType      String    @map("content_type")
+  targetAudience   String?   @map("target_audience")
+
+  whyImportant     String?   @map("why_important")
+  keyPoints        String?   @map("key_points")
+  seasonRelevance  String?   @map("season_relevance")
+  priority         String?
+
+  rawMaterialId    Int?      @map("raw_material_id")
+  rawMaterial      RawMaterial? @relation(fields: [rawMaterialId], references: [id])
+
+  contentUnitId    Int?      @map("content_unit_id")
+
+  status           String?   @default("pending")
+  researchStatus   String?   @default("pending") @map("research_status")
+  generationStatus String?   @default("pending") @map("generation_status")
+  processingStatus String?   @default("pending") @map("processing_status")
+
+  googleSheetRow   Int?      @map("google_sheet_row")
+  googleSheetId    String?   @map("google_sheet_id")
+  moderatorComment String?   @map("moderator_comment")
+
+  createdAt        DateTime? @default(now()) @map("created_at")
+  approvedAt       DateTime? @map("approved_at")
+  researchedAt     DateTime? @map("researched_at")
+  contentCreatedAt DateTime? @map("content_created_at")
+  adaptedAt        DateTime? @map("adapted_at")
+  scheduledAt      DateTime? @map("scheduled_at")
+  publishedAt      DateTime? @map("published_at")
+
+  publishedContents PublishedContent[]
+
+  @@unique([planMonth, dayNumber])
+  @@map("content_plan")
+}
+
+model RawMaterial {
+  id               Int       @id @default(autoincrement())
+  sourceType       String    @map("source_type")
+  sourceUrl        String?   @map("source_url")
+  sourceIdentifier String?   @map("source_identifier")
+  rawContent       String    @map("raw_content")
+  metadata         String?
+  status           String?   @default("new")
+  rejectionReason  String?   @map("rejection_reason")
+  collectedAt      DateTime? @default(now()) @map("collected_at")
+  processedAt      DateTime? @map("processed_at")
+  createdAt        DateTime? @default(now()) @map("created_at")
+  updatedAt        DateTime? @default(now()) @updatedAt @map("updated_at")
+
+  contentPlans     ContentPlan[]
+
+  @@map("raw_materials")
+}
+
+model PublishedContent {
+  id               Int       @id @default(autoincrement())
+  contentPlanId    Int?      @map("content_plan_id")
+  contentPlan      ContentPlan? @relation(fields: [contentPlanId], references: [id], onDelete: Cascade)
+
+  contentUnitId    Int?      @map("content_unit_id")
+  platform         String
+  postTitle        String?   @map("post_title")
+  postBody         String    @map("post_body")
+  hashtags         String?
+  mentions         String?
+  platformMetadata String?   @map("platform_metadata")
+  charCount        Int?      @map("char_count")
+  emojiUsed        String?   @map("emoji_used")
+
+  status           String?   @default("draft")
+  generatedAt      DateTime? @map("generated_at")
+  scheduledAt      DateTime? @map("scheduled_at")
+  publishedAt      DateTime? @map("published_at")
+
+  platformPostId   String?   @map("platform_post_id")
+  platformUrl      String?   @map("platform_url")
+
+  viewsCount       Int?      @default(0) @map("views_count")
+  likesCount       Int?      @default(0) @map("likes_count")
+  commentsCount    Int?      @default(0) @map("comments_count")
+  sharesCount      Int?      @default(0) @map("shares_count")
+  engagementRate   Float?    @map("engagement_rate")
+  lastStatsUpdate  DateTime? @map("last_stats_update")
+
+  errorMessage     String?   @map("error_message")
+  retryCount       Int?      @default(0) @map("retry_count")
+
+  createdAt        DateTime? @default(now()) @map("created_at")
+  updatedAt        DateTime? @default(now()) @updatedAt @map("updated_at")
+
+  versions         PostVersion[]
+
+  @@unique([contentPlanId, platform])
+  @@map("published_content")
+}
+
+model PostVersion {
+  id                 Int              @id @default(autoincrement())
+  publishedContentId Int              @map("published_content_id")
+  publishedContent   PublishedContent @relation(fields: [publishedContentId], references: [id], onDelete: Cascade)
+
+  versionNumber      Int              @map("version_number")
+  postBody           String           @map("post_body")
+  hashtags           String?
+  charCount          Int?             @map("char_count")
+
+  changeReason       String?          @map("change_reason")
+  isAbVariation      Boolean?         @default(false) @map("is_ab_variation")
+  abVariantName      String?          @map("ab_variant_name")
+
+  createdAt          DateTime?        @default(now()) @map("created_at")
+  createdBy          String?          @map("created_by")
+
+  @@unique([publishedContentId, versionNumber])
+  @@map("post_versions")
+}
+
+model Setting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  type        String   @default("text")
+  group       String   @default("general")
+  label       String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+model Prompt {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  name      String
+  content   String
+  version   Int      @default(1)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("prompts")
+}
+
+model AgentJob {
+  id            String    @id @default(uuid())
+  correlationId String    @unique @map("correlation_id")
+
+  action        String
+  status        String    @default("pending")
+
+  payload       String
+  result        String?
+  error         String?
+
+  attempts      Int       @default(0)
+  maxAttempts   Int       @default(3) @map("max_attempts")
+  timeoutAt     DateTime  @map("timeout_at")
+
+  topicId       Int?      @map("topic_id")
+  postId        Int?      @map("post_id")
+
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
+  completedAt   DateTime? @map("completed_at")
+
+  @@map("agent_jobs")
+}
